@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import pastClues from '../data/pastClues.json';
 import {
-  addMark, answerWords, enumeration, hasEnumeration, Mark, moveMarks, normaliseAnswer,
+  addMark, answerWords, blankAnswer, enumeration, hasEnumeration, Mark, moveMarks, normaliseAnswer,
   puzzleFromQuery, puzzleToQuery, segments,
 } from './puzzle';
 
@@ -30,8 +30,13 @@ describe('answers', () => {
 });
 
 describe('past clues', () => {
+  it('take the shape of an unknown answer from the clue', () => {
+    expect(enumeration(blankAnswer('Sounds nice (4, 2-1)'))).toBe('(4,2-1)');
+    expect(blankAnswer('No letter count')).toBe('');
+  });
   it('have answers that fit the letter counts in the clue', () => {
-    for (const { number, clue, answer } of pastClues) {
+    for (const { number, clue, answer = blankAnswer(clue) } of pastClues as { number: number; clue: string; answer?: string }[]) {
+      expect(answer, `clue ${number}`).not.toBe('');
       expect(clue.replace(/, /g, ','), `clue ${number}`).toContain(enumeration(answer));
     }
     expect(new Set(pastClues.map(({ number }) => number)).size).toBe(pastClues.length);

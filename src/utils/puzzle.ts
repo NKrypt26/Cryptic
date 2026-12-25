@@ -66,6 +66,12 @@ export const enumeration = (answer: string): string => {
 /** Whether the setter already typed the letter counts at the end of the clue. */
 export const hasEnumeration = (clue: string): boolean => /\(\d+(\s*[,-]\s*\d+)*\)\s*$/.test(clue);
 
+/** Stands in for an answer nobody has supplied: the right shape, from the letter counts after the clue. */
+export const blankAnswer = (clue: string): string =>
+  (clue.match(/\(([\d\s,-]+)\)\s*$/)?.[1] ?? '')
+    .replace(/\d+/g, (count) => 'X'.repeat(Number(count)))
+    .replace(/\s*,\s*/g, ' ');
+
 // ------------------------------------------------------------------ marks
 
 const sortMarks = (marks: Mark[]) => [...marks].sort((a, b) => a.start - b.start || a.end - b.end);

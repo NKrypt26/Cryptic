@@ -22,9 +22,11 @@ interface Props {
   /** Shown under a wrong answer. */
   wrongAction?: ReactNode;
   onSolved?: () => void;
+  /** Set when the answer isn't known, only its shape: solvers judge themselves instead of checking. */
+  onMissed?: () => void;
 }
 
-const Solver = ({ puzzle, nextAction, wrongAction, onSolved }: Props) => {
+const Solver = ({ puzzle, nextAction, wrongAction, onSolved, onMissed }: Props) => {
   const { clue, answer, marks, letterHints } = puzzle;
   const words = useMemo(() => answerWords(answer), [answer]);
   const solution = useMemo(() => words.flatMap((word) => word.cells.map((cell) => cell.letter)), [words]);
@@ -54,17 +56,21 @@ const Solver = ({ puzzle, nextAction, wrongAction, onSolved }: Props) => {
     [revealed, solution.length],
   );
 
+  const finish = useCallback(() => {
+    setSolved(true);
+    setPanel(null);
+    onSolved?.();
+  }, [onSolved]);
+
   const check = useCallback(() => {
-    if (solved || !full) return;
+    if (solved || !full || onMissed) return;
     if (letters.every((letter, i) => letter === solution[i])) {
-      setSolved(true);
-      setPanel(null);
-      onSolved?.();
+      finish();
     } else {
       setWrongChecks((n) => n + 1);
       setShowWrong(true);
     }
-  }, [full, letters, onSolved, solution, solved]);
+  }, [finish, full, letters, onMissed, solution, solved]);
 
   const press = useCallback(
     (key: string) => {
@@ -161,7 +167,7 @@ const Solver = ({ puzzle, nextAction, wrongAction, onSolved }: Props) => {
       )}
 
       <p className="status" role="status">
-        {solved ? `Solved${result}!` : showWrong ? 'Not quite. Have another look.' : ''}
+        {solved ? `Solved${result}!` : showWrong ? 'Not quite. Have another look.' : onMissed ? 'This one can’t be checked here. Compare with the video below.' : ''}
       </p>
       {showWrong && wrongAction}
 
@@ -200,7 +206,14 @@ const Solver = ({ puzzle, nextAction, wrongAction, onSolved }: Props) => {
                 hints
               </button>
             )}
-            <button type="button" className="pill" disabled={!full} onClick={check}>check</button>
+            {onMissed ? (
+              <>
+                <button type="button" className="pill primary" onClick={finish}>got it</button>
+                <button type="button" className="pill" onClick={onMissed}>missed it</button>
+              </>
+            ) : (
+              <button type="button" className="pill" disabled={!full} onClick={check}>check</button>
+            )}
           </div>
 
           {panel === 'hints' && (

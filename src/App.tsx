@@ -1,8 +1,11 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, Navigate, Route, Routes } from 'react-router-dom';
 import CreateClue from './components/CreateClue';
-import { PastClue, PastClueList } from './components/PastClues';
 import SolveClue from './components/SolveClue';
+
+// The clue list is large, so it only loads for people who open that section.
+const PastClue = lazy(() => import('./components/PastClues').then((m) => ({ default: m.PastClue })));
+const PastClueList = lazy(() => import('./components/PastClues').then((m) => ({ default: m.PastClueList })));
 
 const THEME_KEY = 'cryptic-theme';
 
@@ -44,14 +47,16 @@ function App() {
         </button>
       </header>
       <main>
-        <Routes>
-          <Route path="/" element={<CreateClue />} />
-          <Route path="/create" element={<CreateClue />} />
-          <Route path="/solve" element={<SolveClue />} />
-          <Route path="/past" element={<PastClueList />} />
-          <Route path="/past/:number" element={<PastClue />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <Suspense fallback={null}>
+          <Routes>
+            <Route path="/" element={<CreateClue />} />
+            <Route path="/create" element={<CreateClue />} />
+            <Route path="/solve" element={<SolveClue />} />
+            <Route path="/past" element={<PastClueList />} />
+            <Route path="/past/:number" element={<PastClue />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
       </main>
     </>
   );
