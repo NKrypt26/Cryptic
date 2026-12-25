@@ -27,6 +27,11 @@ const SolveClue = () => {
   return <Solver key={search} puzzle={puzzle} />;
 };
 
+/** Takes focus off a button, so that Enter goes back to checking the answer. */
+const releaseFocus = () => {
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+};
+
 const Solver = ({ puzzle }: { puzzle: Puzzle }) => {
   const { clue, answer, marks, letterHints } = puzzle;
   const words = useMemo(() => answerWords(answer), [answer]);
@@ -107,6 +112,7 @@ const Solver = ({ puzzle }: { puzzle: Puzzle }) => {
         e.preventDefault();
         check();
       } else {
+        if (/^([a-z0-9]|Backspace)$/i.test(e.key)) releaseFocus();
         press(e.key);
       }
     };
@@ -136,7 +142,8 @@ const Solver = ({ puzzle }: { puzzle: Puzzle }) => {
     );
 
   return (
-    <div className="solve">
+    // A click with no detail came from the keyboard, where focus should stay put.
+    <div className="solve" onClick={(e) => e.detail > 0 && releaseFocus()}>
       <h1 className="card clue">
         <ClueText clue={clue} marks={marks.filter((mark) => solved || hints.includes(mark.kind))} />
         {!hasEnumeration(clue) && <span className="count"> {enumeration(answer)}</span>}
