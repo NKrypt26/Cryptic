@@ -1,50 +1,56 @@
-import { useState } from 'react';
-import { Routes, Route } from 'react-router-dom';
-import { ThemeProvider, CssBaseline, IconButton, Box } from '@mui/material';
-import { darkTheme, lightTheme } from './theme';
+import { useEffect, useState } from 'react';
+import { Link, Navigate, Route, Routes } from 'react-router-dom';
 import CreateClue from './components/CreateClue';
 import SolveClue from './components/SolveClue';
-import Brightness4Icon from '@mui/icons-material/Brightness4';
-import Brightness7Icon from '@mui/icons-material/Brightness7';
+
+const THEME_KEY = 'cryptic-theme';
+
+const savedTheme = () => {
+  try {
+    return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light';
+  } catch {
+    return 'light';
+  }
+};
 
 function App() {
-  const [isDarkMode, setIsDarkMode] = useState(true);
+  const [theme, setTheme] = useState<'light' | 'dark'>(savedTheme);
 
-  const toggleTheme = () => {
-    setIsDarkMode(!isDarkMode);
-  };
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+    } catch {
+      // Private browsing: the choice just lasts for this visit.
+    }
+  }, [theme]);
 
   return (
-    <ThemeProvider theme={isDarkMode ? darkTheme : lightTheme}>
-      <CssBaseline />
-      <Box
-        sx={{
-          position: 'fixed',
-          top: 16,
-          right: 16,
-          zIndex: 1000,
-        }}
-      >
-        <IconButton 
-          onClick={toggleTheme} 
-          color="inherit"
-          sx={{
-            backgroundColor: 'background.paper',
-            '&:hover': {
-              backgroundColor: 'action.hover',
-            },
-          }}
+    <>
+      <header className="header">
+        <Link to="/" className="wordmark">cryptic</Link>
+        <button
+          type="button"
+          className="round small"
+          aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+          onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
         >
-          {isDarkMode ? <Brightness7Icon /> : <Brightness4Icon />}
-        </IconButton>
-      </Box>
-      <Routes>
-        <Route path="/" element={<CreateClue />} />
-        <Route path="/create" element={<CreateClue />} />
-        <Route path="/solve" element={<SolveClue />} />
-      </Routes>
-    </ThemeProvider>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="2.5" />
+            <path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" />
+          </svg>
+        </button>
+      </header>
+      <main>
+        <Routes>
+          <Route path="/" element={<CreateClue />} />
+          <Route path="/create" element={<CreateClue />} />
+          <Route path="/solve" element={<SolveClue />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </main>
+    </>
   );
 }
 
-export default App; 
+export default App;
