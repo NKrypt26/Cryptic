@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, Route, Routes } from 'react-router-dom';
 import CreateClue from './components/CreateClue';
+import { PastClue, PastClueList } from './components/PastClues';
 import SolveClue from './components/SolveClue';
 
 const THEME_KEY = 'cryptic-theme';
@@ -29,6 +30,7 @@ function App() {
     <>
       <header className="header">
         <Link to="/" className="wordmark">cryptic</Link>
+        <nav><Link to="/past">past clues</Link></nav>
         <button
           type="button"
           className="round small"
@@ -46,6 +48,8 @@ function App() {
           <Route path="/" element={<CreateClue />} />
           <Route path="/create" element={<CreateClue />} />
           <Route path="/solve" element={<SolveClue />} />
+          <Route path="/past" element={<PastClueList />} />
+          <Route path="/past/:number" element={<PastClue />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

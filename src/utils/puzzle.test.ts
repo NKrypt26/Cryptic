@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import pastClues from '../data/pastClues.json';
 import {
   addMark, answerWords, enumeration, hasEnumeration, Mark, moveMarks, normaliseAnswer,
   puzzleFromQuery, puzzleToQuery, segments,
@@ -25,6 +26,15 @@ describe('answers', () => {
     expect(enumeration('')).toBe('');
     expect(hasEnumeration('Some clue (4-2, 3)')).toBe(true);
     expect(hasEnumeration('Some clue (say)')).toBe(false);
+  });
+});
+
+describe('past clues', () => {
+  it('have answers that fit the letter counts in the clue', () => {
+    for (const { number, clue, answer } of pastClues) {
+      expect(clue.replace(/, /g, ','), `clue ${number}`).toContain(enumeration(answer));
+    }
+    expect(new Set(pastClues.map(({ number }) => number)).size).toBe(pastClues.length);
   });
 });
 
