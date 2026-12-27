@@ -32,7 +32,7 @@ function App() {
   return (
     <>
       <header className="header">
-        <Link to="/" className="wordmark">cryptic</Link>
+        <Link to="/" className="wordmark">NKryptic</Link>
         <nav><Link to="/past">past clues</Link></nav>
         <button
           type="button"
