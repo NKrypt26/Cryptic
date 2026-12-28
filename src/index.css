@@ -11,8 +11,7 @@
   --definition: #85bcff;
   --indicator: #d5b5ff;
   --fodder: #ffe07a;
-  --definition-pen: #1d5fd6;
-  --indicator-pen: #8a35c8;
+  --chosen: #8a35c8;
   --letter: #ffbd8a;
   --body: 'Mulish Variable', system-ui, sans-serif;
   --display: 'Fraunces Variable', Georgia, serif;
@@ -36,8 +35,7 @@
   --definition: #24609f;
   --indicator: #7048ad;
   --fodder: #84670e;
-  --definition-pen: #7db4ff;
-  --indicator-pen: #c79bff;
+  --chosen: #c79bff;
   --letter: #a85a22;
   color-scheme: dark;
 }
@@ -66,21 +64,15 @@ main { flex: 1; width: 100%; max-width: 820px; margin: 0 auto; padding: 8px 16px
 .card { background: var(--card); border-radius: 14px; padding: 24px; }
 .count { color: inherit; white-space: nowrap; }
 
-/* Hint colours */
+/* Highlights */
+mark { color: inherit; border-radius: 4px; background: var(--fill); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .definition { --fill: var(--definition); }
 .indicator { --fill: var(--indicator); }
 .fodder { --fill: var(--fodder); }
 .letter { --fill: var(--letter); }
-
-/* Pen marks: underlined, circled or highlighted, and combined where they overlap. None of these may
-   take up space, or the marks would drift from the text being typed in the clue editor. */
-mark { color: inherit; background: none; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-mark.fodder { background: var(--fodder); border-radius: 4px; }
-mark.definition { text-decoration: underline double var(--definition-pen) 2px; text-underline-offset: .2em; text-decoration-skip-ink: none; }
-mark.indicator {
-  border-radius: .7em .5em .65em .45em / .55em .7em .5em .65em;
-  box-shadow: 0 0 0 2px var(--card), 0 0 0 5px var(--indicator-pen);
-}
+/* Where a definition overlaps the wordplay, show both. */
+mark.definition.indicator { background: linear-gradient(var(--definition) 50%, var(--indicator) 50%); }
+mark.definition.fodder { background: linear-gradient(var(--definition) 50%, var(--fodder) 50%); }
 
 /* Buttons */
 .actions { display: flex; justify-content: center; align-items: center; gap: 18px; }
@@ -137,8 +129,7 @@ mark.indicator {
 .scratch path { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .scratch .placeholder { position: absolute; inset: 80px 0 auto; margin: 0; text-align: center; color: var(--ink-soft); pointer-events: none; }
 .legend { display: flex; flex-wrap: wrap; gap: 14px; list-style: none; margin: 4px 0 0; padding: 0; font-weight: 700; }
-.legend { gap: 24px; font-size: 1.1rem; }
-.legend mark { padding: 1px 5px; --card: var(--page); }
+.legend mark { padding: 3px 12px; border: 3px solid var(--line); border-radius: 16px; }
 
 .keyboard { display: none; }
 @media (hover: none) and (pointer: coarse) {
@@ -173,7 +164,7 @@ mark.indicator {
 }
 .square.solved { background: var(--primary); color: var(--on-primary); }
 .square.solved::after { content: '✓'; position: absolute; right: 3px; bottom: 0; font-weight: 900; }
-.square[aria-pressed='true'] { z-index: 1; outline: 4px solid var(--indicator-pen); outline-offset: -1px; }
+.square[aria-pressed='true'] { z-index: 1; outline: 4px solid var(--chosen); outline-offset: -1px; }
 .square:focus-visible { z-index: 2; outline: 4px solid #2463eb; }
 .past-shown { display: grid; gap: 16px; align-content: start; justify-items: start; }
 .past-shown h2 { margin: 0 0 4px; font-size: 1.1rem; }
